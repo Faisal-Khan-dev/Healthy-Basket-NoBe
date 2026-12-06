@@ -179,7 +179,7 @@ export default function CartPage() {
                     <div className="flex justify-between items-baseline font-light text-zinc-600">
                       <span>Shipping</span>
                       <span className="text-xs font-medium text-zinc-800">
-                        Rs. 250
+                        Rs. 300
                       </span>
                     </div>
                   </div>

@@ -15,7 +15,7 @@ import { ShoppingBag } from "lucide-react";
 import { submitToGoogleSheet } from "@/lib/client-notifications";
 
 const SHIPPING_STORAGE_KEY = "hb_checkout_shipping_v1";
-const SHIPPING_FEE = 250;
+const SHIPPING_FEE = 300
 
 interface OrderPayload {
   orderId: string;
@@ -38,7 +38,8 @@ interface OrderPayload {
 
 interface PendingOrder {
   order: OrderPayload;
-  sheetSubmitted: boolean;
+  sheetAttempted: boolean;
+  supabaseSubmitted: boolean;
 }
 
 const EMPTY_SHIPPING_INFO: ShippingData = {
@@ -132,76 +133,128 @@ export default function CheckoutPage() {
     imageSrc: item.imageSrc,
   }));
 
-  const handleCheckoutSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setCheckoutError("");
+ 
+const handleCheckoutSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  if (isSubmitting) return;
 
-    setIsSubmitting(true);
-    const currentPendingOrder = pendingOrder || {
-      sheetSubmitted: false,
-      order: {
-        orderId: `HB-${Date.now().toString(36).toUpperCase()}`,
-        recordType: "order" as const,
-        createdAt: new Date().toISOString(),
-        customer: shippingInfo,
-        paymentMethod: "Cash on Delivery" as const,
-        items: checkoutItems.map((item) => ({
-          name: item.name,
-          variant: item.variant || "",
-          quantity: item.quantity,
-          unitPrice: item.price,
-          lineTotal: item.price * item.quantity,
-          imageSrc: item.imageSrc,
-        })),
-        subtotal: totalPrice,
-        shippingFee: SHIPPING_FEE,
-        total: totalPrice + SHIPPING_FEE,
-      },
-    };
-    const { order } = currentPendingOrder;
+  setCheckoutError("");
+  setIsSubmitting(true);
 
-    try {
-      const results = await Promise.allSettled([
-        currentPendingOrder.sheetSubmitted
-          ? Promise.resolve()
-          : submitToGoogleSheet(order),
-      ]);
-      const sheetSubmitted =
-        currentPendingOrder.sheetSubmitted ||
-        results[0].status === "fulfilled";
-      const failures = results.flatMap((result) =>
-        result.status === "rejected" && !currentPendingOrder.sheetSubmitted
-          ? [
-              result.reason instanceof Error
-                ? result.reason.message
-                : "request failed",
-            ]
-          : [],
-      );
-      if (failures.length > 0) {
-        setPendingOrder({ order, sheetSubmitted });
-        setCheckoutError(
-          `Order ${order.orderId} could not be submitted to Google Sheets: ${failures.join(" | ")}. Please retry.`,
-        );
-        return;
-      }
-
-      setPendingOrder(null);
-      setSubmittedOrderId(order.orderId);
-      clearCart();
-      router.push(
-        `/checkout/success?orderId=${encodeURIComponent(order.orderId)}`,
-      );
-    } catch (error) {
-      setCheckoutError(
-        error instanceof Error
-          ? `The order could not be confirmed: ${error.message}`
-          : "The order could not be confirmed. Please try again.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+  const currentPendingOrder: PendingOrder = pendingOrder || {
+    sheetAttempted: false,
+    supabaseSubmitted: false,
+    order: {
+      orderId: `HB-${Date.now().toString(36).toUpperCase()}`,
+      recordType: "order",
+      createdAt: new Date().toISOString(),
+      customer: shippingInfo,
+      paymentMethod: "Cash on Delivery",
+      items: checkoutItems.map((item) => ({
+        name: item.name,
+        variant: item.variant || "",
+        quantity: item.quantity,
+        unitPrice: item.price,
+        lineTotal: item.price * item.quantity,
+        imageSrc: item.imageSrc,
+      })),
+      subtotal: totalPrice,
+      shippingFee: SHIPPING_FEE,
+      total: totalPrice + SHIPPING_FEE,
+    },
   };
+
+  const { order } = currentPendingOrder;
+
+  try {
+    const results = await Promise.allSettled([
+      currentPendingOrder.sheetAttempted
+        ? Promise.resolve()
+        : submitToGoogleSheet(order),
+
+      currentPendingOrder.supabaseSubmitted
+        ? Promise.resolve()
+        : (async () => {
+            const response = await fetch("/api/orders", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(order),
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+              throw new Error(
+                data.error || "Could not save order in Supabase.",
+              );
+            }
+
+            return data;
+          })(),
+    ]);
+
+    const sheetAttempted =
+      currentPendingOrder.sheetAttempted || results[0].status === "fulfilled";
+
+    const supabaseSubmitted =
+      currentPendingOrder.supabaseSubmitted ||
+      results[1].status === "fulfilled";
+
+    const failures: string[] = [];
+
+    if (!sheetAttempted && results[0].status === "rejected") {
+      failures.push(
+        `Google Sheets: ${
+          results[0].reason instanceof Error
+            ? results[0].reason.message
+            : "Request failed"
+        }`,
+      );
+    }
+
+    if (!supabaseSubmitted && results[1].status === "rejected") {
+      failures.push(
+        `Supabase: ${
+          results[1].reason instanceof Error
+            ? results[1].reason.message
+            : "Request failed"
+        }`,
+      );
+    }
+
+    if (failures.length > 0) {
+      setPendingOrder({
+        order,
+        sheetAttempted,
+        supabaseSubmitted,
+      });
+
+      setCheckoutError(
+        `Order ${order.orderId} is not complete. ${failures.join(" | ")}. Please retry.`,
+      );
+      return;
+    }
+
+    setPendingOrder(null);
+    setSubmittedOrderId(order.orderId);
+    clearCart();
+
+    router.push(
+      `/checkout/success?orderId=${encodeURIComponent(order.orderId)}`,
+    );
+  } catch (error) {
+    setCheckoutError(
+      error instanceof Error
+        ? error.message
+        : "The order could not be submitted. Please try again.",
+    );
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   if (submittedOrderId) {
     return (

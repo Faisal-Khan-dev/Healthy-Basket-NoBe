@@ -212,7 +212,7 @@ export default function OrderDetailsModal({
               <div className="flex justify-between text-xs font-light text-zinc-500">
                 <span>Logistic Allocation (Shipping)</span>
                 <span className="text-zinc-700 font-medium text-xs">
-                  Rs. 250
+                  Rs. 300
                 </span>
               </div>
               <div className="flex justify-between text-sm pt-2 border-t border-zinc-200/60 font-serif text-zinc-900">
