@@ -188,7 +188,7 @@ export default function CartPage() {
                   <div className="flex justify-between items-baseline pt-6 mb-8">
                     <span className="font-serif text-lg text-zinc-950">Total</span>
                     <span className="font-serif text-2xl font-semibold text-zinc-950">
-                      Rs. {Math.round(totalPrice + 250).toLocaleString()}
+                      Rs. {Math.round(totalPrice + 300).toLocaleString()}
                     </span>
                   </div>
 

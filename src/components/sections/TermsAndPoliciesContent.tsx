@@ -343,7 +343,7 @@ export default function TermsAndPoliciesContent({ initialTab = "terms" }: TermsP
                         <tr>
                           <td className="p-3 font-medium text-zinc-800">Major City (Karachi.)</td>
                           <td className="p-3">2 – 3 Business Days</td>
-                          <td className="p-3 text-emerald-700 font-semibold">Rs. 250</td>
+                          <td className="p-3 text-emerald-700 font-semibold">Rs. 300</td>
                         </tr>
                         <tr>
                           <td className="p-3 font-medium text-zinc-800">Other Cities & Towns</td>

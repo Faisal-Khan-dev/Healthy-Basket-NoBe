@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   images: {
+    formats: ["image/webp"],
     remotePatterns: [
       {
         protocol: "https",

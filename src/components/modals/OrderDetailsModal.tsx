@@ -192,6 +192,8 @@ export default function OrderDetailsModal({
                   <img
                     src={screenshotUrl}
                     alt="Payment Screenshot Proof"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-auto max-h-56 object-contain rounded-md mx-auto"
                   />
                   <p className="text-[10px] text-center text-zinc-400 group-hover:text-zinc-600 mt-2">
@@ -218,7 +220,7 @@ export default function OrderDetailsModal({
               <div className="flex justify-between text-sm pt-2 border-t border-zinc-200/60 font-serif text-zinc-900">
                 <span className="font-medium">Total Statement Amount</span>
                 <span className="font-bold">
-                  Rs. {Math.round((orderData.totalAmount || 0) + 250).toLocaleString()}
+                  Rs. {Math.round((orderData.totalAmount || 0) + 300).toLocaleString()}
                 </span>
               </div>
             </div>

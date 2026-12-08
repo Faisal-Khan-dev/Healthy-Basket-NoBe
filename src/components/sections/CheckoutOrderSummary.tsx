@@ -78,7 +78,7 @@ export function OrderSummary({
         <div className="flex justify-between items-baseline pt-5 mb-8">
           <span className="font-serif text-base text-zinc-950">Total</span>
           <span className="font-serif text-xl font-semibold text-zinc-950">
-            Rs. {(subtotal + 250).toLocaleString()}
+            Rs. {(subtotal + 300).toLocaleString()}
           </span>
         </div>
       </div>

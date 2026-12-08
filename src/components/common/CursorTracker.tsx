@@ -86,6 +86,8 @@ export default function CursorTracker() {
           }
         }
       }
+
+      scheduleRender();
     };
 
     const handleMouseLeave = (e: MouseEvent) => {
@@ -110,15 +112,21 @@ export default function CursorTracker() {
       }
     };
 
-    // 120FPS physics render loop using Linear Interpolation (lerp)
     const render = () => {
+      animFrameId.current = null;
+
+      const ballDeltaX = mousePos.current.x - ballPos.current.x;
+      const ballDeltaY = mousePos.current.y - ballPos.current.y;
+      const ringDeltaX = mousePos.current.x - ringPos.current.x;
+      const ringDeltaY = mousePos.current.y - ringPos.current.y;
+
       // Fast Inner Ball lerp response (~ 0.5)
-      ballPos.current.x += (mousePos.current.x - ballPos.current.x) * 0.5;
-      ballPos.current.y += (mousePos.current.y - ballPos.current.y) * 0.5;
+      ballPos.current.x += ballDeltaX * 0.5;
+      ballPos.current.y += ballDeltaY * 0.5;
 
       // Slower Trailing Outer Circle lerp response (~ 0.16)
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.16;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.16;
+      ringPos.current.x += ringDeltaX * 0.16;
+      ringPos.current.y += ringDeltaY * 0.16;
 
       if (ballRef.current) {
         ballRef.current.style.transform = `translate3d(${ballPos.current.x}px, ${ballPos.current.y}px, 0) translate(-50%, -50%)`;
@@ -128,7 +136,20 @@ export default function CursorTracker() {
         ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
       }
 
-      animFrameId.current = requestAnimationFrame(render);
+      if (
+        Math.abs(ballDeltaX) > 0.1 ||
+        Math.abs(ballDeltaY) > 0.1 ||
+        Math.abs(ringDeltaX) > 0.1 ||
+        Math.abs(ringDeltaY) > 0.1
+      ) {
+        animFrameId.current = requestAnimationFrame(render);
+      }
+    };
+
+    const scheduleRender = () => {
+      if (animFrameId.current === null) {
+        animFrameId.current = requestAnimationFrame(render);
+      }
     };
 
     window.addEventListener("pointermove", handlePointerMove, { capture: true, passive: true });
@@ -137,7 +158,7 @@ export default function CursorTracker() {
     document.documentElement.addEventListener("mouseleave", handleMouseLeave, true);
     document.documentElement.addEventListener("mouseenter", handleMouseEnter, true);
 
-    animFrameId.current = requestAnimationFrame(render);
+    scheduleRender();
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove, true);

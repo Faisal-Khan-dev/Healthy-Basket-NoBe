@@ -137,7 +137,7 @@ export function Navbar() {
         {/* Right Side Action Items */}
         <div className="flex items-center gap-3 text-black">
           {/* Account Profile Button */}
-          <div className="relative group/account">
+          {/* <div className="relative group/account">
             <Link
               href="/account/orders"
               data-no-ripple="true"
@@ -145,13 +145,13 @@ export function Navbar() {
               className="p-2.5 rounded-full hover:bg-zinc-100 transition-all duration-200 cursor-pointer flex items-center justify-center text-zinc-800 hover:text-black"
             >
               <UserIcon />
-            </Link>
+            </Link> */}
             {/* Desktop Tooltip */}
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 bg-[#1a120c]/90 backdrop-blur-md text-white text-[11px] font-medium rounded-lg shadow-xl border border-amber-900/30 whitespace-nowrap opacity-0 -translate-y-1 group-hover/account:opacity-100 group-hover/account:translate-y-0 transition-all duration-200 pointer-events-none z-50 flex flex-col items-center">
+            {/* <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 bg-[#1a120c]/90 backdrop-blur-md text-white text-[11px] font-medium rounded-lg shadow-xl border border-amber-900/30 whitespace-nowrap opacity-0 -translate-y-1 group-hover/account:opacity-100 group-hover/account:translate-y-0 transition-all duration-200 pointer-events-none z-50 flex flex-col items-center">
               <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1a120c]/90 rotate-45 border-l border-t border-amber-900/30" />
               <span>My Orders</span>
             </div>
-          </div>
+          </div> */}
 
           {/* Cart Icon Button */}
           <div className="relative group/cart">

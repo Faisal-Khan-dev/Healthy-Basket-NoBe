@@ -8,7 +8,7 @@ export default function HeroSection() {
       {/* Background Image with Dark Vignette Overlay */}
       <div className="absolute inset-0 z-0 select-none">
         <Image
-          src="/hero-section-img.png"
+          src="/hero-section-img.webp"
           alt="Artisanal selection of premium almonds and walnuts"
           fill
           priority
