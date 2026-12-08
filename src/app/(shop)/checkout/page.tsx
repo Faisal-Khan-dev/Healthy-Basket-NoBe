@@ -38,12 +38,8 @@ interface OrderPayload {
 
 interface PendingOrder {
   order: OrderPayload;
-<<<<<<< HEAD
   sheetAttempted: boolean;
   supabaseSubmitted: boolean;
-=======
-  sheetSubmitted: boolean;
->>>>>>> d273f069efc9ce8c38650b25ca58c4c4e32db87c
 }
 
 const EMPTY_SHIPPING_INFO: ShippingData = {
@@ -137,7 +133,6 @@ export default function CheckoutPage() {
     imageSrc: item.imageSrc,
   }));
 
-<<<<<<< HEAD
  
 const handleCheckoutSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
@@ -260,78 +255,6 @@ const handleCheckoutSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   }
 };
 
-=======
-  const handleCheckoutSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setCheckoutError("");
-
-    setIsSubmitting(true);
-    const currentPendingOrder = pendingOrder || {
-      sheetSubmitted: false,
-      order: {
-        orderId: `HB-${Date.now().toString(36).toUpperCase()}`,
-        recordType: "order" as const,
-        createdAt: new Date().toISOString(),
-        customer: shippingInfo,
-        paymentMethod: "Cash on Delivery" as const,
-        items: checkoutItems.map((item) => ({
-          name: item.name,
-          variant: item.variant || "",
-          quantity: item.quantity,
-          unitPrice: item.price,
-          lineTotal: item.price * item.quantity,
-          imageSrc: item.imageSrc,
-        })),
-        subtotal: totalPrice,
-        shippingFee: SHIPPING_FEE,
-        total: totalPrice + SHIPPING_FEE,
-      },
-    };
-    const { order } = currentPendingOrder;
-
-    try {
-      const results = await Promise.allSettled([
-        currentPendingOrder.sheetSubmitted
-          ? Promise.resolve()
-          : submitToGoogleSheet(order),
-      ]);
-      const sheetSubmitted =
-        currentPendingOrder.sheetSubmitted ||
-        results[0].status === "fulfilled";
-      const failures = results.flatMap((result) =>
-        result.status === "rejected" && !currentPendingOrder.sheetSubmitted
-          ? [
-              result.reason instanceof Error
-                ? result.reason.message
-                : "request failed",
-            ]
-          : [],
-      );
-      if (failures.length > 0) {
-        setPendingOrder({ order, sheetSubmitted });
-        setCheckoutError(
-          `Order ${order.orderId} could not be submitted to Google Sheets: ${failures.join(" | ")}. Please retry.`,
-        );
-        return;
-      }
-
-      setPendingOrder(null);
-      setSubmittedOrderId(order.orderId);
-      clearCart();
-      router.push(
-        `/checkout/success?orderId=${encodeURIComponent(order.orderId)}`,
-      );
-    } catch (error) {
-      setCheckoutError(
-        error instanceof Error
-          ? `The order could not be confirmed: ${error.message}`
-          : "The order could not be confirmed. Please try again.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
->>>>>>> d273f069efc9ce8c38650b25ca58c4c4e32db87c
 
   if (submittedOrderId) {
     return (
